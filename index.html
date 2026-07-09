@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroLab | Gamified Electrochemistry Learning Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <span class="icon">⚡</span>
+                <h1>ElectroLab</h1>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="sandbox">
+                    <span class="nav-icon">🧪</span>
+                    <span class="nav-text">Redox Sandbox</span>
+                </button>
+                <button class="nav-item" data-tab="galvanic">
+                    <span class="nav-icon">🔋</span>
+                    <span class="nav-text">Galvanic Lab</span>
+                </button>
+                <button class="nav-item" data-tab="plating">
+                    <span class="nav-icon">✨</span>
+                    <span class="nav-text">Faraday Plating</span>
+                </button>
+                <button class="nav-item" data-tab="arena">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">Quiz Hub</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="btn-potentials-ref" class="btn-secondary btn-full">
+                    <span>📋</span> Standard Potentials
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Dashboard Bar -->
+            <header class="top-bar">
+                <div class="page-title">
+                    <h2 id="current-tab-title">Redox Sandbox</h2>
+                    <p id="current-tab-desc">Understand oxidation, reduction, and electron transfer by interacting with atoms and ions.</p>
+                </div>
+                <div class="stats-panel">
+                    <div class="stat-badge">
+                        <span class="stat-label">Rank:</span>
+                        <span id="player-rank" class="stat-value text-glow-blue">Novice Chemist</span>
+                    </div>
+                    <div class="stat-badge">
+                        <span class="stat-label">Score:</span>
+                        <span id="player-score" class="stat-value text-glow-green">0 XP</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Content: Redox Sandbox -->
+            <section id="tab-sandbox" class="tab-content active">
+                <div class="grid-layout">
+                    <!-- Left: Control Panel -->
+                    <div class="card glass-card span-4">
+                        <h3>Redox Fundamentals</h3>
+                        <p class="description">
+                            Redox (Reduction-Oxidation) reactions involve the transfer of electrons between chemical species.
+                        </p>
+                        <div class="helper-box">
+                            <span class="helper-highlight">OIL RIG:</span> Oxidation Is Loss, Reduction Is Gain of electrons!
+                        </div>
+                        <div class="element-picker">
+                            <label for="sandbox-reaction-select">Choose a Redox Couple:</label>
+                            <select id="sandbox-reaction-select" class="custom-select">
+                                <option value="zn-cu">Zinc metal (Zn) & Copper ion (Cu²⁺)</option>
+                                <option value="mg-fe">Magnesium metal (Mg) & Iron ion (Fe²⁺)</option>
+                                <option value="cu-ag">Copper metal (Cu) & Silver ion (Ag⁺)</option>
+                            </select>
+                        </div>
+                        <div class="equation-display">
+                            <div class="half-rxn">
+                                <span>Oxidation:</span>
+                                <code id="ox-half-eq">Zn → Zn²⁺ + 2e⁻</code>
+                            </div>
+                            <div class="half-rxn">
+                                <span>Reduction:</span>
+                                <code id="red-half-eq">Cu²⁺ + 2e⁻ → Cu</code>
+                            </div>
+                            <hr class="divider">
+                            <div class="net-rxn">
+                                <span>Net Reaction:</span>
+                                <code id="net-eq">Zn + Cu²⁺ → Zn²⁺ + Cu</code>
+                            </div>
+                        </div>
+                        <div class="control-actions">
+                            <button id="sandbox-reset-btn" class="btn-primary btn-full">Reset Simulation</button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interactive Sandbox Canvas/Visualizer -->
+                    <div class="card glass-card span-8 interactive-area">
+                        <div class="area-header">
+                            <h4>Microscopic Sandbox Tool</h4>
+                            <span class="badge label-blue">Click to Transfer Electrons!</span>
+                        </div>
+                        <div class="sandbox-canvas-container">
+                            <div class="sandbox-instructions">
+                                <p id="sandbox-instruction-text">Click the pulsing valence electrons on the metal atoms to transfer them to the solution ions!</p>
+                            </div>
+                            <div class="sandbox-visualizer">
+                                <!-- Metal Plate (Anode side) -->
+                                <div class="sandbox-electrode-column">
+                                    <div class="column-label" id="sandbox-metal-label">Zn Electrode</div>
+                                    <div class="metal-lattice" id="metal-lattice">
+                                        <!-- Dynamically generated metal atoms with electrons -->
+                                    </div>
+                                </div>
+                                <!-- Transfer Zone -->
+                                <div class="sandbox-transfer-zone">
+                                    <div class="electron-track" id="electron-track">
+                                        <div class="drag-hint-arrow">➔</div>
+                                    </div>
+                                </div>
+                                <!-- Electrolyte Solution (Cathode side) -->
+                                <div class="sandbox-solution-column">
+                                    <div class="column-label" id="sandbox-solution-label">Cu²⁺ Solution</div>
+                                    <div class="solution-container" id="solution-beaker">
+                                        <!-- Dynamically generated ions in solution -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sandbox-feedback" id="sandbox-feedback-msg">
+                            Ready to transfer electrons. Click a yellow electron on the metal lattice to begin.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Content: Galvanic Cell Lab -->
+            <section id="tab-galvanic" class="tab-content">
+                <div class="grid-layout">
+                    <!-- Left: Control Panel -->
+                    <div class="card glass-card span-4">
+                        <h3>Cell Bench</h3>
+                        <p class="description">Select metal electrodes and concentrations to build a spontaneous Galvanic cell (battery).</p>
+                        
+                        <div class="control-group">
+                            <h4 class="sub-heading text-orange">Left Half-Cell (Anode Terminal)</h4>
+                            <div class="field">
+                                <label for="anode-metal-select">Anode Metal:</label>
+                                <select id="anode-metal-select" class="custom-select select-orange">
+                                    <option value="Mg">Magnesium (Mg)</option>
+                                    <option value="Zn" selected>Zinc (Zn)</option>
+                                    <option value="Fe">Iron (Fe)</option>
+                                    <option value="Cu">Copper (Cu)</option>
+                                    <option value="Ag">Silver (Ag)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="anode-conc">Concentration [M]:</label>
+                                <div class="slider-container">
+                                    <input type="range" id="anode-conc" min="0.01" max="2.0" step="0.01" value="1.0" class="custom-slider slider-orange">
+                                    <span id="anode-conc-val" class="slider-val">1.0 M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <h4 class="sub-heading text-blue">Right Half-Cell (Cathode Terminal)</h4>
+                            <div class="field">
+                                <label for="cathode-metal-select">Cathode Metal:</label>
+                                <select id="cathode-metal-select" class="custom-select select-blue">
+                                    <option value="Mg">Magnesium (Mg)</option>
+                                    <option value="Zn">Zinc (Zn)</option>
+                                    <option value="Fe">Iron (Fe)</option>
+                                    <option value="Cu" selected>Copper (Cu)</option>
+                                    <option value="Ag">Silver (Ag)</option>
+                                </select>
+                            </div>
+                            <div class="field">
+                                <label for="cathode-conc">Concentration [M]:</label>
+                                <div class="slider-container">
+                                    <input type="range" id="cathode-conc" min="0.01" max="2.0" step="0.01" value="1.0" class="custom-slider slider-blue">
+                                    <span id="cathode-conc-val" class="slider-val">1.0 M</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Device Load Selector -->
+                        <div class="control-group">
+                            <h4 class="sub-heading">Select Device to Power</h4>
+                            <div class="device-selector">
+                                <button class="btn-device active" data-device="voltmeter">
+                                    <span>📟</span> Voltmeter
+                                </button>
+                                <button class="btn-device" data-device="bulb">
+                                    <span>💡</span> Light Bulb
+                                </button>
+                                <button class="btn-device" data-device="motor">
+                                    <span>⚙️</span> Fan Motor
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Galvanic Lab Visualization -->
+                    <div class="card glass-card span-8 interactive-area">
+                        <div class="area-header">
+                            <h4>Battery Lab Workbench</h4>
+                            <div class="cell-status-badge text-glow-green" id="battery-status-tag">Status: Ready</div>
+                        </div>
+
+                        <!-- Voltmeter/Load Display Area -->
+                        <div class="battery-load-display">
+                            <div class="voltmeter-instrument" id="voltmeter-instrument">
+                                <div class="voltmeter-dial">
+                                    <div class="dial-needle" id="voltmeter-needle"></div>
+                                    <div class="dial-ticks"></div>
+                                    <div class="dial-center-label">V</div>
+                                </div>
+                                <div class="voltmeter-screen" id="voltmeter-digital">
+                                    +1.10 V
+                                </div>
+                            </div>
+
+                            <!-- Alternate Device Display Container -->
+                            <div class="load-device-container">
+                                <!-- Lightbulb SVG/Animation -->
+                                <div id="load-bulb" class="load-device hidden">
+                                    <div class="bulb-glow" id="bulb-glow-element"></div>
+                                    <svg class="bulb-svg" viewBox="0 0 100 100">
+                                        <path d="M50,15 A25,25 0 0,0 25,40 C25,50 35,60 38,65 L38,75 L62,75 L62,65 C65,60 75,50 75,40 A25,25 0 0,0 50,15 Z" fill="none" stroke="currentColor" stroke-width="4"/>
+                                        <line x1="38" y1="75" x2="62" y2="75" stroke="currentColor" stroke-width="4"/>
+                                        <line x1="42" y1="80" x2="58" y2="80" stroke="currentColor" stroke-width="4"/>
+                                        <line x1="45" y1="85" x2="55" y2="85" stroke="currentColor" stroke-width="4"/>
+                                        <!-- Filament -->
+                                        <path d="M42,55 L46,45 L50,49 L54,45 L58,55" fill="none" stroke="currentColor" stroke-width="3"/>
+                                    </svg>
+                                </div>
+                                <!-- Motor/Fan Animation -->
+                                <div id="load-motor" class="load-device hidden">
+                                    <div class="motor-casing">
+                                        <div class="motor-shaft"></div>
+                                        <div class="motor-propeller" id="motor-propeller">
+                                            <div class="propeller-blade"></div>
+                                            <div class="propeller-blade"></div>
+                                            <div class="propeller-blade"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cell Visual Representation -->
+                        <div class="cell-visualizer">
+                            <!-- Circuit Wire (Anode to Cathode) -->
+                            <div class="circuit-wire-container">
+                                <div class="wire-left"></div>
+                                <div class="wire-top">
+                                    <!-- Animated flowing electron dots -->
+                                    <div class="electron-flow-dot">e⁻</div>
+                                    <div class="electron-flow-dot delay-1">e⁻</div>
+                                    <div class="electron-flow-dot delay-2">e⁻</div>
+                                </div>
+                                <div class="wire-right"></div>
+                            </div>
+
+                            <!-- Beaker Anode -->
+                            <div class="beaker-vessel" id="beaker-anode">
+                                <div class="beaker-electrode anode-strip" id="strip-anode">
+                                    <span class="strip-metal-text">Zn</span>
+                                    <div class="corrosion-layer" id="anode-corrosion"></div>
+                                </div>
+                                <div class="beaker-solution solution-orange">
+                                    <span class="solution-text" id="anode-solution-text">Zn²⁺ (1.0M)</span>
+                                    <div class="ion-particles" id="anode-ion-particles"></div>
+                                </div>
+                            </div>
+
+                            <!-- Salt Bridge -->
+                            <div class="salt-bridge-tube">
+                                <div class="salt-bridge-flow" id="salt-bridge-flow">
+                                    <span class="bridge-ion ion-anion">NO₃⁻ ➔</span>
+                                    <span class="bridge-ion ion-cation">K⁺ ➔</span>
+                                </div>
+                            </div>
+
+                            <!-- Beaker Cathode -->
+                            <div class="beaker-vessel" id="beaker-cathode">
+                                <div class="beaker-electrode cathode-strip" id="strip-cathode">
+                                    <span class="strip-metal-text">Cu</span>
+                                    <div class="plating-layer" id="cathode-plating"></div>
+                                </div>
+                                <div class="beaker-solution solution-blue">
+                                    <span class="solution-text" id="cathode-solution-text">Cu²⁺ (1.0M)</span>
+                                    <div class="ion-particles" id="cathode-ion-particles"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Scientific Specs -->
+                        <div class="cell-equations-board">
+                            <div class="math-block">
+                                <span class="math-label">Standard Potential:</span>
+                                <span class="math-expr">
+                                    E°<sub>cell</sub> = E°<sub>cathode</sub> - E°<sub>anode</sub> = <span id="math-standard-pot">+1.10 V</span>
+                                </span>
+                            </div>
+                            <div class="math-block">
+                                <span class="math-label">Nernst Adjustment:</span>
+                                <span class="math-expr" id="math-nernst-expr">
+                                    E<sub>cell</sub> = E°<sub>cell</sub> - (0.0592/n) log(Q) = <span id="math-nernst-pot">+1.10 V</span>
+                                </span>
+                            </div>
+                            <div class="chemical-equations-row">
+                                <div class="eqn-col">
+                                    <span class="label text-orange">Anode (Oxidation):</span>
+                                    <code id="galvanic-ox-eqn">Zn(s) → Zn²⁺(aq) + 2e⁻</code>
+                                </div>
+                                <div class="eqn-col">
+                                    <span class="label text-blue">Cathode (Reduction):</span>
+                                    <code id="galvanic-red-eqn">Cu²⁺(aq) + 2e⁻ → Cu(s)</code>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Content: Faraday Plating -->
+            <section id="tab-plating" class="tab-content">
+                <div class="grid-layout">
+                    <!-- Left Panel: Job Board & Controls -->
+                    <div class="card glass-card span-4">
+                        <h3>Plating Jobs</h3>
+                        <p class="description">Select a metal coating contract. Compute and apply the precise current and duration to deposit the exact target mass!</p>
+                        
+                        <!-- Plating Contract Selector -->
+                        <div class="job-list">
+                            <div class="job-card active" data-metal="Au" data-charge="3" data-mass="196.97">
+                                <div class="job-meta">
+                                    <span class="job-title">Gold Medal Plating</span>
+                                    <span class="job-reward">+250 XP</span>
+                                </div>
+                                <div class="job-details">
+                                    Target Mass: <strong class="text-glow-yellow" id="job-target-mass-Au">0.50 g</strong> of Au³⁺
+                                </div>
+                            </div>
+                            <div class="job-card" data-metal="Cu" data-charge="2" data-mass="63.55">
+                                <div class="job-meta">
+                                    <span class="job-title">Copper Key Coating</span>
+                                    <span class="job-reward">+150 XP</span>
+                                </div>
+                                <div class="job-details">
+                                    Target Mass: <strong class="text-glow-orange" id="job-target-mass-Cu">0.85 g</strong> of Cu²⁺
+                                </div>
+                            </div>
+                            <div class="job-card" data-metal="Ag" data-charge="1" data-mass="107.87">
+                                <div class="job-meta">
+                                    <span class="job-title">Silver Teaspoon Restoration</span>
+                                    <span class="job-reward">+200 XP</span>
+                                </div>
+                                <div class="job-details">
+                                    Target Mass: <strong class="text-glow-blue" id="job-target-mass-Ag">1.20 g</strong> of Ag⁺
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dial / Slider Controls -->
+                        <div class="control-group">
+                            <h4 class="sub-heading">Electrolysis Power Settings</h4>
+                            <div class="field">
+                                <label for="plating-current">Current (I):</label>
+                                <div class="slider-container">
+                                    <input type="range" id="plating-current" min="0.5" max="5.0" step="0.1" value="2.5" class="custom-slider slider-cyan">
+                                    <span id="plating-current-val" class="slider-val text-cyan">2.5 A</span>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="plating-time">Plating Duration (t):</label>
+                                <div class="slider-container">
+                                    <input type="range" id="plating-time" min="10" max="600" step="5" value="120" class="custom-slider slider-cyan">
+                                    <span id="plating-time-val" class="slider-val text-cyan">120 s</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Physics / Formula Cheat Sheet -->
+                        <div class="formula-box">
+                            <h5>Faraday's Law Calculator</h5>
+                            <p class="formula-text">
+                                \(m = \frac{I \cdot t \cdot M}{z \cdot F}\)
+                            </p>
+                            <div class="formula-constants">
+                                <span>F = 96,485 C/mol</span><br>
+                                <span>M (Au) = 196.97 g/mol (z=3)</span><br>
+                                <span>M (Cu) = 63.55 g/mol (z=2)</span><br>
+                                <span>M (Ag) = 107.87 g/mol (z=1)</span>
+                            </div>
+                        </div>
+
+                        <button id="btn-start-plating" class="btn-primary btn-full">Power On & Plate</button>
+                    </div>
+
+                    <!-- Right Panel: Plating Cell Visualization -->
+                    <div class="card glass-card span-8 interactive-area">
+                        <div class="area-header">
+                            <h4>Electrolysis Chamber</h4>
+                            <span class="badge label-orange" id="plating-status-indicator">POWER: OFF</span>
+                        </div>
+
+                        <!-- Chamber Visualization -->
+                        <div class="plating-chamber-visual">
+                            <!-- Battery Power Source -->
+                            <div class="power-supply">
+                                <div class="power-screen">
+                                    <div class="screen-row">
+                                        <span>VOLTAGE:</span> <span id="power-v">5.0 V</span>
+                                    </div>
+                                    <div class="screen-row">
+                                        <span>CURRENT:</span> <span id="power-i">2.5 A</span>
+                                    </div>
+                                </div>
+                                <div class="power-leads">
+                                    <div class="lead-neg">(-) Cathode</div>
+                                    <div class="lead-pos">(+) Anode</div>
+                                </div>
+                            </div>
+
+                            <!-- Electrolysis Bath Beaker -->
+                            <div class="electrolysis-bath">
+                                <!-- Cathode: Object to Plate (Key) -->
+                                <div class="bath-electrode object-cathode" id="plating-key-cathode">
+                                    <div class="key-graphic" id="key-graphic">
+                                        <!-- Key SVG -->
+                                        <svg viewBox="0 0 100 100" class="key-svg">
+                                            <!-- Bow (handle) -->
+                                            <circle cx="30" cy="50" r="15" fill="none" stroke="currentColor" stroke-width="6"/>
+                                            <circle cx="30" cy="50" r="6" fill="currentColor"/>
+                                            <!-- Shank (shaft) -->
+                                            <rect x="45" y="47" width="40" height="6" fill="currentColor"/>
+                                            <!-- Bit (teeth) -->
+                                            <rect x="70" y="53" width="7" height="12" fill="currentColor"/>
+                                            <rect x="79" y="53" width="6" height="12" fill="currentColor"/>
+                                        </svg>
+                                    </div>
+                                    <!-- Metallic overlay showing thickness -->
+                                    <div class="key-overlay" id="key-overlay"></div>
+                                </div>
+
+                                <!-- Anode: Pure Metal Feedstock -->
+                                <div class="bath-electrode pure-metal-anode" id="plating-metal-anode">
+                                    <span id="anode-metal-label-bath">Pure Gold</span>
+                                </div>
+
+                                <!-- Solution Bath -->
+                                <div class="bath-liquid" id="bath-liquid-element">
+                                    <div class="bubbles-container" id="bubbles-container"></div>
+                                    <span class="bath-solution-label" id="bath-solution-label">Au³⁺ Solution</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress and Accuracy Score -->
+                        <div class="plating-results-card">
+                            <div class="progress-section">
+                                <div class="progress-labels">
+                                    <span>Deposition Progress</span>
+                                    <span id="current-deposited-mass">0.000 g / 0.500 g</span>
+                                </div>
+                                <div class="progress-bar-bg">
+                                    <div class="progress-bar-fill" id="plating-progress-bar"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="results-stats-row">
+                                <div class="stat-box">
+                                    <span class="label">Time Elapsed</span>
+                                    <span class="val" id="plating-timer-txt">0.0s / 120s</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">Accuracy</span>
+                                    <span class="val" id="plating-accuracy-txt">-%</span>
+                                </div>
+                                <div class="stat-box">
+                                    <span class="label">Status</span>
+                                    <span class="val text-glow-blue" id="plating-verdict-txt">Awaiting Current</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab Content: Quiz Hub -->
+            <section id="tab-arena" class="tab-content">
+                <div class="grid-layout">
+                    <!-- Left: Quiz Selection & Profile Stats -->
+                    <div class="card glass-card span-4">
+                        <h3>Quiz Hub</h3>
+                        <p class="description">Select a topic to test your mastery. Complete any topic with 100% accuracy to unlock your Certificate of Mastery!</p>
+                        
+                        <div class="arena-card-status">
+                            <div class="charge-indicator">
+                                <span class="label">Total Accuracy</span>
+                                <div class="charge-bar-bg">
+                                    <div class="charge-bar-fill" id="arena-charge-bar"></div>
+                                </div>
+                                <span class="val text-glow-green" id="arena-charge-percentage">0% Accuracy</span>
+                            </div>
+
+                            <div class="arena-stats">
+                                <div class="stat-line">
+                                    <span>Streak:</span>
+                                    <strong id="arena-streak">0 🔥</strong>
+                                </div>
+                                <div class="stat-line">
+                                    <span>Correct Total:</span>
+                                    <strong id="arena-correct-count" class="text-glow-blue">0/0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Dynamic Quiz Box -->
+                    <div class="card glass-card span-8 interactive-area" id="arena-quiz-panel">
+                        <!-- Category Picker View -->
+                        <div class="quiz-setup-view" id="arena-setup-view">
+                            <div class="shield-generator-graphic">📝</div>
+                            <h4>Select Challenge Topic</h4>
+                            <p style="margin-bottom: 20px; color: var(--text-secondary);">Choose a branch of electrochemistry to begin the exam. Each quiz consists of 5 random conceptual and practical questions.</p>
+                            <div class="category-cards-grid">
+                                <div class="category-card" data-category="redox">
+                                    <span class="cat-icon">🧪</span>
+                                    <h5>Redox Fundamentals</h5>
+                                    <p>OIL RIG, oxidation states, and basic electron balancing.</p>
+                                    <span class="badge label-cyan">5 Questions</span>
+                                </div>
+                                <div class="category-card" data-category="galvanic">
+                                    <span class="cat-icon">🔋</span>
+                                    <h5>Galvanic Cells</h5>
+                                    <p>Anodes, cathodes, salt bridges, cell potential calculations.</p>
+                                    <span class="badge label-blue">5 Questions</span>
+                                </div>
+                                <div class="category-card" data-category="faraday">
+                                    <span class="cat-icon">✨</span>
+                                    <h5>Faraday's Laws</h5>
+                                    <p>Quantitative electrolysis, currents, deposition calculations.</p>
+                                    <span class="badge label-orange">5 Questions</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Active Quiz View -->
+                        <div class="arena-active-view hidden" id="arena-active-view">
+                            <div class="question-header">
+                                <span class="badge label-cyan" id="question-index-txt">Question 1 / 5</span>
+                                <span class="timer-countdown" id="question-timer">15s</span>
+                            </div>
+                            <div class="question-body">
+                                <h4 id="question-text">Question text</h4>
+                                <div class="equation-hint hidden" id="question-equation-hint"></div>
+                            </div>
+                            <div class="answers-grid" id="answers-grid">
+                                <!-- Generated Dynamically -->
+                            </div>
+                            <div class="arena-feedback" id="arena-feedback">
+                                Select the correct option.
+                            </div>
+                        </div>
+
+                        <!-- Score Summary View -->
+                        <div class="arena-summary-view hidden" id="arena-summary-view">
+                            <div class="victory-trophy" id="summary-trophy">🏆</div>
+                            <h4 id="summary-headline">Quiz Completed!</h4>
+                            <p id="summary-body">Summary stats here...</p>
+                            
+                            <div class="reward-box-row">
+                                <div class="reward-box">
+                                    <span>Accuracy:</span>
+                                    <strong id="summary-accuracy" class="text-glow-green">100%</strong>
+                                </div>
+                                <div class="reward-box">
+                                    <span>XP Earned:</span>
+                                    <strong id="summary-xp-earned" class="text-glow-green">+150 XP</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="summary-actions">
+                                <button id="btn-review-answers" class="btn-secondary">Review Answers</button>
+                                <button id="btn-claim-cert" class="btn-primary hidden">Claim Certificate 📜</button>
+                                <button id="btn-retry-arena" class="btn-primary">Back to Topics</button>
+                            </div>
+                        </div>
+
+                        <!-- Review Mode View -->
+                        <div class="quiz-review-view hidden" id="arena-review-view">
+                            <div class="area-header">
+                                <h4>Review Answers</h4>
+                                <button id="btn-close-review" class="btn-secondary">Back to Summary</button>
+                            </div>
+                            <div class="review-scrollable" id="review-questions-list">
+                                <!-- Populated Dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals & Slide-outs -->
+    <div class="modal-overlay" id="potentials-modal">
+        <div class="modal-card glass-card">
+            <div class="modal-header">
+                <h3>Standard Reduction Potentials (25 °C)</h3>
+                <button class="btn-close" id="btn-close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Standard reduction potentials (E°) are measured relative to the Standard Hydrogen Electrode (0.00 V). Spontaneous galvanic reactions pair a stronger reducing agent (lower potential) as the anode and a stronger oxidizing agent (higher potential) as the cathode.</p>
+                <div class="table-container">
+                    <table class="potentials-table">
+                        <thead>
+                            <tr>
+                                <th>Half-Reaction (Reduction)</th>
+                                <th>E° (Volts)</th>
+                                <th>Role Propensity</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Mg²⁺ + 2e⁻ → Mg(s)</td>
+                                <td>-2.37 V</td>
+                                <td class="role-anode">Strong Anode / Active Metal</td>
+                            </tr>
+                            <tr>
+                                <td>Al³⁺ + 3e⁻ → Al(s)</td>
+                                <td>-1.66 V</td>
+                                <td class="role-anode">Strong Anode</td>
+                            </tr>
+                            <tr>
+                                <td>Zn²⁺ + 2e⁻ → Zn(s)</td>
+                                <td>-0.76 V</td>
+                                <td class="role-anode">Common Anode</td>
+                            </tr>
+                            <tr>
+                                <td>Cr³⁺ + 3e⁻ → Cr(s)</td>
+                                <td>-0.74 V</td>
+                                <td class="role-anode">Anodic</td>
+                            </tr>
+                            <tr>
+                                <td>Fe²⁺ + 2e⁻ → Fe(s)</td>
+                                <td>-0.44 V</td>
+                                <td class="role-anode">Anodic / Corrosion prone</td>
+                            </tr>
+                            <tr>
+                                <td>Pb²⁺ + 2e⁻ → Pb(s)</td>
+                                <td>-0.13 V</td>
+                                <td class="role-neutral">Mild Anodic</td>
+                            </tr>
+                            <tr>
+                                <td>2H⁺ + 2e⁻ → H₂(g)</td>
+                                <td>0.00 V</td>
+                                <td class="role-neutral">Reference (SHE)</td>
+                            </tr>
+                            <tr>
+                                <td>Cu²⁺ + 2e⁻ → Cu(s)</td>
+                                <td>+0.34 V</td>
+                                <td class="role-cathode">Common Cathode</td>
+                            </tr>
+                            <tr>
+                                <td>I₂ + 2e⁻ → 2I⁻</td>
+                                <td>+0.54 V</td>
+                                <td class="role-cathode">Cathodic</td>
+                            </tr>
+                            <tr>
+                                <td>Ag⁺ + e⁻ → Ag(s)</td>
+                                <td>+0.80 V</td>
+                                <td class="role-cathode">Cathodic / Noble Metal</td>
+                            </tr>
+                            <tr>
+                                <td>Au³⁺ + 3e⁻ → Au(s)</td>
+                                <td>+1.50 V</td>
+                                <td class="role-cathode">Strong Cathode / Plating Noble</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div class="modal-overlay" id="certificate-modal">
+        <div class="modal-card glass-card certificate-card">
+            <div class="modal-header">
+                <h3>Certificate of Mastery</h3>
+                <button class="btn-close" id="btn-close-cert-modal">&times;</button>
+            </div>
+            <div class="modal-body certificate-body">
+                <div class="cert-border">
+                    <div class="cert-inner">
+                        <div class="cert-header">
+                            <span class="cert-logo">⚡</span>
+                            <h2>ElectroLab</h2>
+                            <p class="cert-sub">INSTITUTE OF ELECTROCHEMICAL SCIENCE</p>
+                        </div>
+                        <div class="cert-title">
+                            <h3>CERTIFICATE OF MASTERY</h3>
+                            <p class="cert-award">is proudly presented to</p>
+                            <h4 id="cert-player-name">Elite Electrochemist</h4>
+                        </div>
+                        <div class="cert-text">
+                            <p>for achieving a flawless <span class="cert-highlight">100% score</span> in the testing of</p>
+                            <h5 id="cert-topic-name">Galvanic &amp; Electrolytic Systems</h5>
+                        </div>
+                        <div class="cert-footer">
+                            <div class="cert-sig">
+                                <div class="sig-line"></div>
+                                <p>Dr. Antigravity, Lead Instructor</p>
+                            </div>
+                            <div class="cert-date">
+                                <div class="date-line"></div>
+                                <p>July 2026</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="cert-actions">
+                    <button class="btn-primary" onclick="window.print()">Print / PDF Certificate</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
